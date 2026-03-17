@@ -6,11 +6,11 @@
 ; Framework validation tool for Forge
 ; ==========================================================
 
-#Include %A_ScriptDir%\..\..\Core\ForgeUtilities.ahk
-#Include %A_ScriptDir%\..\..\Core\ConfigFunctions.ahk
-#Include %A_ScriptDir%\..\..\Core\LoggingFunctions.ahk
-#Include %A_ScriptDir%\..\..\Core\EditorFunctions.ahk
-#Include %A_ScriptDir%\..\..\Core\GuiFunctions.ahk
+#Include ..\..\Core\ForgeUtilities.ahk
+#Include ..\..\Core\ConfigFunctions.ahk
+#Include ..\..\Core\LoggingFunctions.ahk
+#Include ..\..\Core\EditorFunctions.ahk
+#Include ..\..\Core\GuiFunctions.ahk
 
 global g_TestTool := Map()
 
@@ -60,9 +60,8 @@ TestTool_BuildGui() {
 
     guiObj := ForgeGui_CreateWindow("Test Tool", iconPath)
 
-    controls := ForgeGui_AddStandardSourceTargetBlock(guiObj, 105)
+    ForgeGui_AddStandardSourceTargetBlock(guiObj)
 
-    ; Optional footer button: Open Folder
     openFolderBtn := ForgeGui_AddOptionalFooterButton(
         guiObj,
         "FooterOpenFolder",
@@ -72,7 +71,6 @@ TestTool_BuildGui() {
     )
     openFolderBtn.Enabled := false
 
-    ; Bind Run and Open Log
     runBtn := ForgeGui_GetControl(guiObj, "FooterRun")
     logBtn := ForgeGui_GetControl(guiObj, "FooterOpenLog")
 
@@ -84,7 +82,6 @@ TestTool_BuildGui() {
         logBtn.OnEvent("Click", TestTool_OnOpenLogClick)
     }
 
-    ; Add a small notes field for testing multiline controls
     bounds := ForgeGui_GetContentBounds(guiObj)
     y := ForgeGui_GetNextY(guiObj)
 
@@ -176,7 +173,6 @@ TestTool_OnRunClick(*) {
         WriteLogEntry("Output written successfully.")
         WriteContextEntry("OutputPath", outputPath)
 
-        ; Persist successful test logs if configured by ini
         DiscardLogBuffer()
     }
     catch as err {
@@ -195,7 +191,6 @@ TestTool_OnRunClick(*) {
 
 TestTool_OnOpenFolderClick(*) {
     global g_TestTool
-
     guiObj := g_TestTool["Gui"]
     ForgeGui_OpenTargetFolder(guiObj)
 }
@@ -224,7 +219,6 @@ TestTool_HandleFatalError(err) {
         }
     }
     catch {
-        ; best effort only
     }
 
     MsgBox("A fatal error occurred in Test Tool.`n`n" err.Message, "Test Tool", "Iconx")

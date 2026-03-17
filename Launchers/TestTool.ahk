@@ -1,13 +1,15 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
-ForgeRoot := A_ScriptDir '\..'
-ForgeToolsPath := '\..\..\Core\ForgeTools.ahk'
+launcherDir := A_ScriptDir
+SplitPath(launcherDir, , &forgeRoot)
 
-if !FileExist(ForgeToolsPath) {
-    MsgBox("ForgeTools.ahk not found at:`n" ForgeToolsPath, "Launcher", "Iconx")
+forgeToolsPath := forgeRoot '\Core\ForgeTools.ahk'
+
+if !FileExist(forgeToolsPath) {
+    MsgBox("ForgeTools.ahk not found at:`n" forgeToolsPath, "Launcher", "Iconx")
     ExitApp
 }
 
-Run('"' ForgeToolsPath '" action TestTool')
+Run('"' forgeToolsPath '" action TestTool')
 ExitApp

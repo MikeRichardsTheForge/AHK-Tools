@@ -1,0 +1,22 @@
+﻿[2026-03-17 13:35:21] [INFO] --------------- SESSION START ---------------
+[2026-03-17 13:35:21] [INFO] Tool: TestTool
+[2026-03-17 13:35:21] [INFO] Started: 2026-03-17 13:35:21
+[2026-03-17 13:35:21] [INFO] Version: 1.0
+[2026-03-17 13:35:21] [INFO] OperationalMode: GUI
+[2026-03-17 13:35:21] [INFO] Author: The Forge
+[2026-03-17 13:35:21] [INFO] ToolIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\TestTool\TestTool.ini
+[2026-03-17 13:35:21] [INFO] SystemIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Core\ForgeTools.ini
+[2026-03-17 13:35:21] [INFO] LogPath: C:\Users\BlueM\Dropbox\AHK Tools\Logs\TestTool_2026-03-17_13-35-21.log
+[2026-03-17 13:35:21] [INFO] --------------- TEST TOOL START ---------------
+[2026-03-17 13:35:21] [INFO] ToolIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\TestTool\TestTool.ini
+[2026-03-17 13:36:44] [INFO] --------------- RUN CLICK ---------------
+[2026-03-17 13:36:44] [INFO] Run button pressed.
+[2026-03-17 13:36:44] [INFO] SourcePath: D:\Projects\The Forge\Trunk\Documentation\Policy\EmergencyComms.md
+[2026-03-17 13:36:44] [INFO] TargetFolder: D:\Projects\The Forge\Trunk\Documentation\Policy
+[2026-03-17 13:36:44] [INFO] TargetFileName: EmergencyComms.md
+[2026-03-17 13:36:44] [INFO] OutputPath: D:\Projects\The Forge\Trunk\Documentation\Policy\EmergencyComms.md
+[2026-03-17 13:36:44] [INFO] Output written successfully.
+[2026-03-17 13:36:44] [INFO] OutputPath: D:\Projects\The Forge\Trunk\Documentation\Policy\EmergencyComms.md
+[2026-03-17 13:36:44] [INFO] --------------- SESSION SUCCESS ---------------
+[2026-03-17 13:36:44] [INFO] Ended: 2026-03-17 13:36:44
+[2026-03-17 13:36:44] [INFO] Successful run configured to persist log.

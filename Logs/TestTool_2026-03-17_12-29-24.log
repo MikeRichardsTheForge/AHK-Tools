@@ -1,0 +1,18 @@
+﻿[2026-03-17 12:29:24] [INFO] --------------- SESSION START ---------------
+[2026-03-17 12:29:24] [INFO] Tool: TestTool
+[2026-03-17 12:29:24] [INFO] Started: 2026-03-17 12:29:24
+[2026-03-17 12:29:24] [INFO] Version: 1.0
+[2026-03-17 12:29:24] [INFO] OperationalMode: GUI
+[2026-03-17 12:29:24] [INFO] Author: The Forge
+[2026-03-17 12:29:24] [INFO] ToolIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\TestTool\TestTool.ini
+[2026-03-17 12:29:24] [INFO] SystemIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Core\ForgeTools.ini
+[2026-03-17 12:29:24] [INFO] LogPath: C:\Users\BlueM\Dropbox\AHK Tools\Logs\TestTool_2026-03-17_12-29-24.log
+[2026-03-17 12:29:24] [INFO] --------------- CORE LAUNCH ---------------
+[2026-03-17 12:29:24] [INFO] RequestedTool: TestTool
+[2026-03-17 12:29:24] [INFO] ToolScriptPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\TestTool\TestTool.ahk
+[2026-03-17 12:29:24] [INFO] ToolIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\TestTool\TestTool.ini
+[2026-03-17 12:29:24] [INFO] LaunchCommand: "C:\Users\BlueM\Dropbox\AHK Tools\Tools\TestTool\TestTool.ahk" --tool-name "TestTool" --system-ini "C:\Users\BlueM\Dropbox\AHK Tools\Core\ForgeTools.ini" --tool-ini "C:\Users\BlueM\Dropbox\AHK Tools\Tools\TestTool\TestTool.ini"
+[2026-03-17 12:29:24] [INFO] Tool launch command issued successfully.
+[2026-03-17 12:29:24] [INFO] --------------- SESSION SUCCESS ---------------
+[2026-03-17 12:29:24] [INFO] Ended: 2026-03-17 12:29:24
+[2026-03-17 12:29:24] [INFO] Successful run configured to persist log.

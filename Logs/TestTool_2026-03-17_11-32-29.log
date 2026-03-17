@@ -1,0 +1,24 @@
+﻿[2026-03-17 11:32:29] [INFO] --------------- SESSION START ---------------
+[2026-03-17 11:32:29] [INFO] Tool: TestTool
+[2026-03-17 11:32:29] [INFO] Started: 2026-03-17 11:32:29
+[2026-03-17 11:32:29] [INFO] Version: 1.0
+[2026-03-17 11:32:29] [INFO] OperationalMode: GUI
+[2026-03-17 11:32:29] [INFO] Author: The Forge
+[2026-03-17 11:32:29] [INFO] ToolIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\TestTool\TestTool.ini
+[2026-03-17 11:32:29] [INFO] SystemIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Core\ForgeTools.ini
+[2026-03-17 11:32:29] [INFO] LogPath: C:\Users\BlueM\Dropbox\AHK Tools\Logs\TestTool_2026-03-17_11-32-29.log
+[2026-03-17 11:32:29] [INFO] --------------- TEST TOOL START ---------------
+[2026-03-17 11:32:29] [INFO] ToolIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\TestTool\TestTool.ini
+[2026-03-17 11:32:30] [ERROR] Fatal error in TestTool.
+[2026-03-17 11:32:30] [ERROR] Exception Message: This value of type "Gui.Button" has no property named "Pos".
+[2026-03-17 11:32:30] [ERROR] File: C:\Users\BlueM\Dropbox\AHK Tools\Core\GuiFunctions.ahk
+[2026-03-17 11:32:30] [ERROR] Line: 483
+[2026-03-17 11:32:30] [ERROR] Stack: C:\Users\BlueM\Dropbox\AHK Tools\Core\GuiFunctions.ahk (483) : [ForgeGui_ReflowFooter] pos := btn.Pos
+[2026-03-17 11:32:30] [ERROR] C:\Users\BlueM\Dropbox\AHK Tools\Core\GuiFunctions.ahk (445) : [ForgeGui_AddStandardFooter] ForgeGui_ReflowFooter(guiObj)
+[2026-03-17 11:32:30] [ERROR] C:\Users\BlueM\Dropbox\AHK Tools\Core\GuiFunctions.ahk (82) : [ForgeGui_CreateWindow] ForgeGui_AddStandardFooter(guiObj)
+[2026-03-17 11:32:30] [ERROR] C:\Users\BlueM\Dropbox\AHK Tools\Tools\TestTool\TestTool.ahk (61) : [TestTool_BuildGui] guiObj := ForgeGui_CreateWindow("Test Tool", iconPath)
+[2026-03-17 11:32:30] [ERROR] C:\Users\BlueM\Dropbox\AHK Tools\Tools\TestTool\TestTool.ahk (43) : [TestTool_Main] guiObj := TestTool_BuildGui()
+[2026-03-17 11:32:30] [ERROR] C:\Users\BlueM\Dropbox\AHK Tools\Tools\TestTool\TestTool.ahk (17) : [] TestTool_Main()
+[2026-03-17 11:32:30] [ERROR] > Auto-execute
+[2026-03-17 11:32:30] [INFO] --------------- SESSION FAILURE ---------------
+[2026-03-17 11:32:30] [INFO] Ended: 2026-03-17 11:32:30

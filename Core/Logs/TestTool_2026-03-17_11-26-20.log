@@ -1,0 +1,12 @@
+﻿[2026-03-17 11:26:20] [INFO] --------------- SESSION START ---------------
+[2026-03-17 11:26:20] [INFO] Tool: TestTool
+[2026-03-17 11:26:20] [INFO] Started: 2026-03-17 11:26:20
+[2026-03-17 11:26:20] [INFO] SystemIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Core\ForgeTools.ini
+[2026-03-17 11:26:20] [INFO] LogPath: C:\Users\BlueM\Dropbox\AHK Tools\Core\Logs\TestTool_2026-03-17_11-26-20.log
+[2026-03-17 11:26:20] [INFO] --------------- CORE LAUNCH ---------------
+[2026-03-17 11:26:20] [INFO] RequestedTool: TestTool
+[2026-03-17 11:26:20] [INFO] ToolScriptPath: C:\Users\BlueM\Dropbox\AHK Tools\Core\Tools\TestTool\TestTool.ahk
+[2026-03-17 11:26:20] [INFO] ToolIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Core\Tools\TestTool\TestTool.ini
+[2026-03-17 11:26:20] [ERROR] Tool script was not found: C:\Users\BlueM\Dropbox\AHK Tools\Core\Tools\TestTool\TestTool.ahk
+[2026-03-17 11:26:20] [INFO] --------------- SESSION FAILURE ---------------
+[2026-03-17 11:26:20] [INFO] Ended: 2026-03-17 11:26:20
