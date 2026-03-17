@@ -220,6 +220,92 @@ SelectAllAndReplace(text, timeoutSeconds := 1) {
     return ReplaceSelectionWithText(text, timeoutSeconds)
 }
 
+GetAllText(timeoutSeconds := 1.5) {
+    savedClipboard := BackupClipboard()
+
+    try {
+        SelectAll()
+        Sleep(150)
+
+        if !CopySelectionToClipboard(timeoutSeconds) {
+            RestoreClipboard(savedClipboard)
+            return ''
+        }
+
+        text := A_Clipboard
+        RestoreClipboard(savedClipboard)
+        return text
+    }
+    catch {
+        RestoreClipboard(savedClipboard)
+        return ''
+    }
+}
+
+GetExplicitSelectionText(timeoutSeconds := 1.5, systemConfig := unset) {
+    savedClipboard := BackupClipboard()
+
+    try {
+        ; First: copy whatever the editor thinks is "selected"
+        if !CopySelectionToClipboard(timeoutSeconds) {
+            RestoreClipboard(savedClipboard)
+            return ''
+        }
+
+        selectedText := A_Clipboard
+
+        ; If that is blank, there is definitely no selection
+        if IsBlank(selectedText) {
+            RestoreClipboard(savedClipboard)
+            return ''
+        }
+
+        ; VS Code can copy the current line when nothing is explicitly selected.
+        ; Detect that case only for VS Code and treat it as no selection.
+        if IsSet(systemConfig) && IsObject(systemConfig) {
+            activeApp := GetActiveApplicationMachineName(systemConfig)
+
+            if (activeApp = 'Code.exe') {
+                ; Preserve the first captured value
+                implicitCopy := selectedText
+
+                ; Now capture the current line explicitly via Ctrl+L then Ctrl+C
+                ClearClipboard()
+                Send('^l')
+                Sleep(100)
+                Send('^c')
+
+                if !ClipWait(timeoutSeconds) {
+                    RestoreClipboard(savedClipboard)
+                    return implicitCopy
+                }
+
+                lineText := A_Clipboard
+
+                ; Collapse the temporary line selection so we do not leave the editor selected
+                Send('{Right}')
+                Sleep(50)
+
+                ; If the implicit copy equals the explicit current-line copy,
+                ; assume there was no real selection.
+                if (implicitCopy = lineText) {
+                    RestoreClipboard(savedClipboard)
+                    return ''
+                }
+
+                RestoreClipboard(savedClipboard)
+                return implicitCopy
+            }
+        }
+
+        RestoreClipboard(savedClipboard)
+        return selectedText
+    }
+    catch {
+        RestoreClipboard(savedClipboard)
+        return ''
+    }
+}
 
 ; ----------------------------------------------------------
 ; Optional convenience helpers

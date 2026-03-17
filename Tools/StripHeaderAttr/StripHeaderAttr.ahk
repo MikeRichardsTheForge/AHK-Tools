@@ -3,10 +3,8 @@
 
 ; ==========================================================
 ; StripHAttr.ahk
-; Standalone Forge tool
-; - If text is selected, only the selection is processed
-; - If no text is selected, the full file is processed
-; - Opening h1-h6 tags are reduced to plain <hX>
+; Standalone Forge tool script
+; Location: Root\Tools\StripHAttr\StripHAttr.ahk
 ; ==========================================================
 
 #Include ..\..\Core\ForgeUtilities.ahk
@@ -18,188 +16,163 @@ StripHAttr_Main()
 
 StripHAttr_Main() {
     toolName := 'StripHAttr'
-    systemIniOverride := ''
-    toolIniOverride := ''
-
-    StripHAttr_ParseArgs(&toolName, &systemIniOverride, &toolIniOverride)
+    systemConfig := ''
+    toolConfig := Map()
+    timeoutSeconds := 1.5
+    editorHwnd := 0
 
     try {
-        systemConfig := StripHAttr_LoadSystemConfig(systemIniOverride)
-        toolConfig := StripHAttr_LoadToolConfig(toolIniOverride)
+        launch := StripHAttr_ParseLaunchContext()
+        toolName := launch['ToolName']
 
-        InitializeLogBuffer(toolName, systemConfig, toolConfig)
-        WriteLogDivider('TOOL START')
+        systemConfig := LoadSystemConfig()
 
-        if !RequireSupportedApplication(systemConfig) {
-            WriteWarningEntry('No supported editor is active.')
-            DiscardLogBuffer()
-            return
-        }
-
-        appName := GetActiveApplicationHumanName(systemConfig)
-        if IsBlank(appName) {
-            appName := GetActiveApplicationMachineName(systemConfig)
-        }
-        WriteContextEntry('ActiveApplication', appName)
-
-        selectedText := GetSelectedText(0.75)
-        selectionMode := !IsBlank(selectedText)
-
-        if selectionMode {
-            WriteLogEntry('Selection detected. Processing selection only.')
-            result := StripHAttr_ProcessSelectedText(selectedText)
-            if !result['DidChange'] {
-                WriteLogEntry('Selection contained no header attributes to remove.')
-                MsgBox('No header attributes were found in the current selection.', systemConfig['AppName'], 'Iconi')
-                DiscardLogBuffer()
-                return
-            }
-
-            if !ReplaceSelectionWithText(result['Text'], 1) {
-                throw Error('Could not replace the selected text in the active editor.')
-            }
-
-            WriteContextEntry('Mode', 'Selection')
-            WriteContextEntry('HeadersChanged', result['ChangedCount'])
-            WriteContextEntry('TagsMatched', result['TagCount'])
-            WriteLogEntry('Selected text replaced successfully.')
-
-            MsgBox('Done.`n`nSelection processed.`nHeaders changed: ' result['ChangedCount'], systemConfig['AppName'], 'Iconi')
-            DiscardLogBuffer()
-            return
-        }
-
-        WriteLogEntry('No selection detected. Processing full document.')
-        fullText := StripHAttr_GetFullDocumentText()
-        if IsBlank(fullText) {
-            throw Error('Could not read the full document from the active editor.')
-        }
-
-        result := StripHAttr_ProcessSelectedText(fullText)
-        if !result['DidChange'] {
-            WriteContextEntry('Mode', 'FullDocument')
-            WriteContextEntry('HeadersChanged', 0)
-            WriteLogEntry('Full document contained no header attributes to remove.')
-            MsgBox('No header attributes were found in the document.', systemConfig['AppName'], 'Iconi')
-            DiscardLogBuffer()
-            return
-        }
-
-        if !SelectAllAndReplace(result['Text'], 1.5) {
-            throw Error('Could not replace the full document in the active editor.')
-        }
-
-        WriteContextEntry('Mode', 'FullDocument')
-        WriteContextEntry('HeadersChanged', result['ChangedCount'])
-        WriteContextEntry('TagsMatched', result['TagCount'])
-        WriteLogEntry('Full document replaced successfully.')
-
-        MsgBox('Done.`n`nDocument processed.`nHeaders changed: ' result['ChangedCount'], systemConfig['AppName'], 'Iconi')
-        DiscardLogBuffer()
-    }
-    catch as err {
-        if HasActiveLogBuffer() {
-            WriteErrorEntry('StripHAttr failed.', err)
-            logPath := WriteErrorLog()
+        if !IsBlank(launch['ToolIniPath']) && FileExist(launch['ToolIniPath']) {
+            toolConfig := LoadToolConfig(launch['ToolIniPath'])
         }
         else {
-            logPath := ''
+            defaultToolIni := GetToolIniPath(toolName, systemConfig)
+            if FileExist(defaultToolIni) {
+                toolConfig := LoadToolConfig(defaultToolIni)
+            }
         }
 
-        msg := 'StripHAttr failed.`n`n' err.Message
-        if !IsBlank(logPath) {
-            msg .= '`n`nLog: ' logPath
+        InitializeLogBuffer(toolName, systemConfig, toolConfig)
+        WriteContextEntry('ToolName', toolName)
+        WriteContextEntry('ScriptPath', A_ScriptFullPath)
+
+        if !RequireSupportedApplication(systemConfig) {
+            WriteErrorEntry('No supported editor is active.')
+            StripHAttr_FailAndExit('No supported editor is currently active.')
+            return
         }
-        MsgBox(msg, 'Forge Tools', 'Iconx')
+
+        activeApp := GetActiveApplicationHumanName(systemConfig)
+        activeMachine := GetActiveApplicationMachineName(systemConfig)
+        editorHwnd := WinExist('A')
+
+        WriteContextEntry('ActiveApplication', activeApp)
+        WriteContextEntry('ActiveMachineName', activeMachine)
+        WriteContextEntry('EditorHwnd', editorHwnd)
+
+        selectedText := GetExplicitSelectionText(timeoutSeconds, systemConfig)
+        processMode := 'Selection'
+
+        if IsBlank(selectedText) {
+            processMode := 'FullDocument'
+            sourceText := GetAllText(timeoutSeconds)
+        }
+        else {
+            sourceText := selectedText
+        }
+
+        if IsBlank(sourceText) {
+            WriteErrorEntry('No source text could be read from the editor.')
+            StripHAttr_FailAndExit('No source text could be read from the editor.')
+            return
+        }
+
+        WriteContextEntry('ProcessMode', processMode)
+        WriteContextEntry('InputLength', StrLen(sourceText))
+
+        replacementCount := 0
+        outputText := RegExReplace(sourceText, '(?is)<h([1-6])\b(?!\s*>)[^>]*>', '<h$1>', &replacementCount)
+
+        WriteContextEntry('ReplacementCount', replacementCount)
+        WriteContextEntry('OutputLength', StrLen(outputText))
+
+        if editorHwnd {
+            try WinActivate('ahk_id ' editorHwnd)
+            Sleep(120)
+        }
+
+        if (processMode = 'FullDocument') {
+            if !SelectAllAndReplace(outputText, timeoutSeconds) {
+                WriteErrorEntry('Failed to replace the full document in the editor.')
+                StripHAttr_FailAndExit('The document was processed, but the full document could not be replaced in the editor.')
+                return
+            }
+        }
+        else {
+            if !ReplaceSelectionWithText(outputText, timeoutSeconds) {
+                WriteErrorEntry('Failed to replace the selected text in the editor.')
+                StripHAttr_FailAndExit('The selection was processed, but the selected text could not be replaced in the editor.')
+                return
+            }
+        }
+
+        WriteLogEntry('Editor content replaced successfully.')
+
+        successLogPath := WriteLogToDisk()
+        if !IsBlank(successLogPath) {
+            WriteContextEntry('LogPath', successLogPath)
+        }
+
+        ExitApp
+    }
+    catch as err {
+        if IsObject(systemConfig) {
+            try {
+                WriteErrorEntry('Unhandled exception in StripHAttr.', err)
+                logPath := WriteErrorLog()
+
+                msg := 'StripHAttr failed.`n`n' err.Message
+                if !IsBlank(logPath) {
+                    msg .= '`n`nLog: ' logPath
+                }
+
+                MsgBox(msg, 'Forge StripHAttr', 'Iconx')
+                ExitApp
+            }
+        }
+
+        MsgBox('StripHAttr failed.`n`n' err.Message, 'Forge StripHAttr', 'Iconx')
+        ExitApp
     }
 }
 
-StripHAttr_ProcessSelectedText(text) {
-    changedCount := 0
-    tagCount := 0
-    pos := 1
+StripHAttr_FailAndExit(message) {
+    logPath := WriteErrorLog()
 
-    while RegExMatch(text, '(?is)<h([1-6])\b(?!\s*>)[^>]*>', &m, pos) {
-        tagCount += 1
-        WriteLogEntry('Match: ' m[0] ' -> <h' m[1] '>')
-        pos := m.Pos + m.Len
+    msg := message
+    if !IsBlank(logPath) {
+        msg .= '`n`nLog: ' logPath
     }
 
-    cleaned := RegExReplace(text, '(?is)<h([1-6])\b(?!\s*>)[^>]*>', '<h$1>', &changedCount)
-
-    result := Map()
-    result['Text'] := cleaned
-    result['ChangedCount'] := changedCount
-    result['TagCount'] := tagCount
-    result['DidChange'] := changedCount > 0
-    return result
+    MsgBox(msg, 'Forge StripHAttr', 'Iconx')
+    ExitApp
 }
 
-StripHAttr_GetFullDocumentText() {
-    SelectAll()
-    Sleep(100)
-    return GetSelectedText(1)
-}
+StripHAttr_ParseLaunchContext() {
+    ctx := Map()
+    ctx['ToolName'] := 'StripHAttr'
+    ctx['SystemIniPath'] := ''
+    ctx['ToolIniPath'] := ''
 
-StripHAttr_LoadSystemConfig(systemIniOverride := '') {
-    if IsBlank(systemIniOverride) {
-        return LoadSystemConfig()
-    }
-
-    rootDir := GetParentDir(systemIniOverride)
-    rootDir := GetParentDir(rootDir)
-
-    cfg := Map()
-    cfg['CoreDir'] := GetParentDir(systemIniOverride)
-    cfg['RootDir'] := rootDir
-    cfg['SystemIniPath'] := systemIniOverride
-    cfg['AppName'] := ReadIniValue(systemIniOverride, 'System', 'AppName', 'Forge Tools')
-    cfg['Version'] := ReadIniValue(systemIniOverride, 'System', 'Version', '1.0')
-    cfg['LogsDir'] := ResolveRelativePath(rootDir, ReadIniValue(systemIniOverride, 'System', 'LogsDir', 'Logs'))
-    cfg['ToolsDir'] := ResolveRelativePath(rootDir, ReadIniValue(systemIniOverride, 'System', 'ToolsDir', 'Tools'))
-    cfg['AssetsDir'] := ResolveRelativePath(rootDir, ReadIniValue(systemIniOverride, 'System', 'AssetsDir', 'Assets'))
-    cfg['Logging'] := LoadSystemLoggingConfig(systemIniOverride, rootDir)
-    if !cfg['Logging'].Has('LogsDir') || IsBlank(cfg['Logging']['LogsDir']) {
-        cfg['Logging']['LogsDir'] := cfg['LogsDir']
-    }
-    cfg['Applications'] := LoadSupportedApplications(systemIniOverride)
-    cfg['ToolRegistry'] := LoadToolRegistry(systemIniOverride, cfg)
-
-    EnsureDirectoryExists(cfg['LogsDir'])
-    EnsureDirectoryExists(cfg['ToolsDir'])
-    EnsureDirectoryExists(cfg['AssetsDir'])
-
-    return cfg
-}
-
-StripHAttr_LoadToolConfig(toolIniOverride := '') {
-    if IsBlank(toolIniOverride) {
-        return Map()
-    }
-    return LoadToolConfig(toolIniOverride)
-}
-
-StripHAttr_ParseArgs(&toolName, &systemIniPath, &toolIniPath) {
     idx := 1
     while idx <= A_Args.Length {
         arg := A_Args[idx]
-        switch arg {
-            case '--tool-name':
-                if idx < A_Args.Length {
-                    toolName := A_Args[idx + 1]
-                    idx += 1
-                }
-            case '--system-ini':
-                if idx < A_Args.Length {
-                    systemIniPath := A_Args[idx + 1]
-                    idx += 1
-                }
-            case '--tool-ini':
-                if idx < A_Args.Length {
-                    toolIniPath := A_Args[idx + 1]
-                    idx += 1
-                }
+
+        if (arg = '--tool-name') && (idx < A_Args.Length) {
+            ctx['ToolName'] := A_Args[idx + 1]
+            idx += 2
+            continue
         }
+
+        if (arg = '--system-ini') && (idx < A_Args.Length) {
+            ctx['SystemIniPath'] := A_Args[idx + 1]
+            idx += 2
+            continue
+        }
+
+        if (arg = '--tool-ini') && (idx < A_Args.Length) {
+            ctx['ToolIniPath'] := A_Args[idx + 1]
+            idx += 2
+            continue
+        }
+
         idx += 1
     }
+
+    return ctx
 }
