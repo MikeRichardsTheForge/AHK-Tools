@@ -1,0 +1,23 @@
+﻿[2026-03-20 16:59:39] [INFO] --------------- SESSION START ---------------
+[2026-03-20 16:59:39] [INFO] Tool: DocxToHtml
+[2026-03-20 16:59:39] [INFO] Started: 2026-03-20 16:59:39
+[2026-03-20 16:59:39] [INFO] Version: 1.0
+[2026-03-20 16:59:39] [INFO] OperationalMode: GuiFileConversion
+[2026-03-20 16:59:39] [INFO] Author: The Forge
+[2026-03-20 16:59:39] [INFO] ToolIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\DocxToHtml\DocxToHtml.ini
+[2026-03-20 16:59:39] [INFO] SystemIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Core\ForgeTools.ini
+[2026-03-20 16:59:39] [INFO] LogPath: C:\Users\BlueM\Dropbox\AHK Tools\Logs\DocxToHtml_2026-03-20_16-59-39.log
+[2026-03-20 16:59:39] [ERROR] Fatal error in DocxToHtml.
+[2026-03-20 16:59:39] [ERROR] Exception Message: Not supported for this control type.
+[2026-03-20 16:59:39] [ERROR] What: Gui.Prototype.AddCheckBox
+[2026-03-20 16:59:39] [ERROR] Extra: BackgroundTrans
+[2026-03-20 16:59:39] [ERROR] File: C:\Users\BlueM\Dropbox\AHK Tools\Core\GuiFunctions.ahk
+[2026-03-20 16:59:39] [ERROR] Line: 155
+[2026-03-20 16:59:39] [ERROR] Stack: C:\Users\BlueM\Dropbox\AHK Tools\Core\GuiFunctions.ahk (155) : [Gui.Prototype.AddCheckBox] Return guiObj.AddCheckbox('x' x ' y' y ' w' w ' h' h ' ' extraOptions, text)
+[2026-03-20 16:59:39] [ERROR] C:\Users\BlueM\Dropbox\AHK Tools\Core\GuiFunctions.ahk (155) : [ForgeGui_AddCheckbox] Return guiObj.AddCheckbox('x' x ' y' y ' w' w ' h' h ' ' extraOptions, text)
+[2026-03-20 16:59:39] [ERROR] C:\Users\BlueM\Dropbox\AHK Tools\Tools\DocxToHtml\DocxToHtml.ahk (76) : [DocxToHtml_ShowGui] standaloneChk := ForgeGui_AddCheckbox(guiObj, 'Standalone HTML', editX, y, 220, 23, 'BackgroundTrans Checked0')
+[2026-03-20 16:59:39] [ERROR] C:\Users\BlueM\Dropbox\AHK Tools\Tools\DocxToHtml\DocxToHtml.ahk (51) : [DocxToHtml_Main] DocxToHtml_ShowGui()
+[2026-03-20 16:59:39] [ERROR] C:\Users\BlueM\Dropbox\AHK Tools\Tools\DocxToHtml\DocxToHtml.ahk (28) : [] DocxToHtml_Main()
+[2026-03-20 16:59:39] [ERROR] > Auto-execute
+[2026-03-20 16:59:39] [INFO] --------------- SESSION FAILURE ---------------
+[2026-03-20 16:59:39] [INFO] Ended: 2026-03-20 16:59:39

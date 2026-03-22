@@ -1,0 +1,28 @@
+﻿[2026-03-17 16:33:41] [INFO] --------------- SESSION START ---------------
+[2026-03-17 16:33:41] [INFO] Tool: StripHeaderAttr
+[2026-03-17 16:33:41] [INFO] Started: 2026-03-17 16:33:41
+[2026-03-17 16:33:41] [INFO] Version: 1.0
+[2026-03-17 16:33:41] [INFO] OperationalMode: SelectionPreferred
+[2026-03-17 16:33:41] [INFO] Author: The Forge
+[2026-03-17 16:33:41] [INFO] ToolIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\StripHeaderAttr\StripHeaderAttr.ini
+[2026-03-17 16:33:41] [INFO] SystemIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Core\ForgeTools.ini
+[2026-03-17 16:33:41] [INFO] LogPath: C:\Users\BlueM\Dropbox\AHK Tools\Logs\StripHeaderAttr_2026-03-17_16-33-41.log
+[2026-03-17 16:33:41] [INFO] ToolName: StripHeaderAttr
+[2026-03-17 16:33:41] [INFO] ScriptPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\StripHeaderAttr\StripHeaderAttr.ahk
+[2026-03-17 16:33:41] [INFO] ActiveApplication: Visual Studio Code
+[2026-03-17 16:33:41] [INFO] ActiveMachineName: Code.exe
+[2026-03-17 16:33:41] [INFO] EditorHwnd: 263078
+[2026-03-17 16:33:41] [INFO] ProcessMode: Selection
+[2026-03-17 16:33:41] [INFO] InputLength: 64
+[2026-03-17 16:33:41] [ERROR] Unhandled exception in StripHAttr.
+[2026-03-17 16:33:41] [ERROR] Exception Message: Parameter #3 of RegExReplace requires a String, but received a BoundFunc.
+[2026-03-17 16:33:41] [ERROR] What: RegExReplace
+[2026-03-17 16:33:41] [ERROR] File: C:\Users\BlueM\Dropbox\AHK Tools\Tools\StripHeaderAttr\StripHeaderAttr.ahk
+[2026-03-17 16:33:41] [ERROR] Line: 142
+[2026-03-17 16:33:41] [ERROR] Stack: C:\Users\BlueM\Dropbox\AHK Tools\Tools\StripHeaderAttr\StripHeaderAttr.ahk (142) : [RegExReplace] Return RegExReplace(text, pattern, StripHAttr_HeaderCallback.Bind(stats))
+[2026-03-17 16:33:41] [ERROR] C:\Users\BlueM\Dropbox\AHK Tools\Tools\StripHeaderAttr\StripHeaderAttr.ahk (142) : [StripHAttr_CleanHeaders] Return RegExReplace(text, pattern, StripHAttr_HeaderCallback.Bind(stats))
+[2026-03-17 16:33:41] [ERROR] C:\Users\BlueM\Dropbox\AHK Tools\Tools\StripHeaderAttr\StripHeaderAttr.ahk (83) : [StripHAttr_Main] outputText := StripHAttr_CleanHeaders(sourceText, stats)
+[2026-03-17 16:33:41] [ERROR] C:\Users\BlueM\Dropbox\AHK Tools\Tools\StripHeaderAttr\StripHeaderAttr.ahk (15) : [] StripHAttr_Main()
+[2026-03-17 16:33:41] [ERROR] > Auto-execute
+[2026-03-17 16:33:41] [INFO] --------------- SESSION FAILURE ---------------
+[2026-03-17 16:33:41] [INFO] Ended: 2026-03-17 16:33:41

@@ -1,0 +1,17 @@
+﻿[2026-03-17 16:32:50] [INFO] --------------- SESSION START ---------------
+[2026-03-17 16:32:50] [INFO] Tool: StripHeaderAttr
+[2026-03-17 16:32:50] [INFO] Started: 2026-03-17 16:32:50
+[2026-03-17 16:32:50] [INFO] Version: 1.0
+[2026-03-17 16:32:50] [INFO] OperationalMode: SelectionPreferred
+[2026-03-17 16:32:50] [INFO] Author: The Forge
+[2026-03-17 16:32:50] [INFO] ToolIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\StripHeaderAttr\StripHeaderAttr.ini
+[2026-03-17 16:32:50] [INFO] SystemIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Core\ForgeTools.ini
+[2026-03-17 16:32:50] [INFO] LogPath: C:\Users\BlueM\Dropbox\AHK Tools\Logs\StripHeaderAttr_2026-03-17_16-32-50.log
+[2026-03-17 16:32:50] [INFO] ToolName: StripHeaderAttr
+[2026-03-17 16:32:50] [INFO] ScriptPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\StripHeaderAttr\StripHeaderAttr.ahk
+[2026-03-17 16:32:50] [INFO] ActiveApplication: Visual Studio Code
+[2026-03-17 16:32:50] [INFO] ActiveMachineName: Code.exe
+[2026-03-17 16:32:50] [INFO] EditorHwnd: 263078
+[2026-03-17 16:32:54] [ERROR] No source text could be read from the editor.
+[2026-03-17 16:32:54] [INFO] --------------- SESSION FAILURE ---------------
+[2026-03-17 16:32:54] [INFO] Ended: 2026-03-17 16:32:54

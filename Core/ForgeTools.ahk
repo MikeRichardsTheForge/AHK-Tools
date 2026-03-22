@@ -24,11 +24,11 @@
 ; These are now sibling files in the same Core folder
 ; ----------------------------------------------------------
 
-#Include %A_ScriptDir%\ForgeUtilities.ahk
-#Include %A_ScriptDir%\ConfigFunctions.ahk
-#Include %A_ScriptDir%\LoggingFunctions.ahk
-#Include %A_ScriptDir%\EditorFunctions.ahk
-#Include %A_ScriptDir%\GuiFunctions.ahk
+#Include ForgeUtilities.ahk
+#Include ConfigFunctions.ahk
+#Include LoggingFunctions.ahk
+#Include EditorFunctions.ahk
+#Include GuiFunctions.ahk
 
 
 ; ----------------------------------------------------------

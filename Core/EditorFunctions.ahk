@@ -167,13 +167,28 @@ ReplaceSelectionWithText(text, timeoutSeconds := 1) {
     savedClipboard := BackupClipboard()
 
     try {
-        A_Clipboard := text
+        ; Confirm there is a real selection to replace
+        if !CopySelectionToClipboard(timeoutSeconds) {
+            RestoreClipboard(savedClipboard)
+            return false
+        }
 
+        selectedText := A_Clipboard
+        if IsBlank(selectedText) {
+            RestoreClipboard(savedClipboard)
+            return false
+        }
+
+        ; Load replacement text into clipboard
+        A_Clipboard := text
         if !ClipWait(timeoutSeconds) {
             RestoreClipboard(savedClipboard)
             return false
         }
 
+        ; Explicitly remove the selected text, then paste replacement
+        Send('{Delete}')
+        Sleep(50)
         Send('^v')
         Sleep(80)
 

@@ -26,6 +26,10 @@ global QB_GuiState := Map()
 QB_Main()
 
 
+; ----------------------------------------------------------
+; Main
+; ----------------------------------------------------------
+
 QB_Main() {
     toolName := 'QuoteBuilder'
     systemConfig := ''
@@ -40,8 +44,7 @@ QB_Main() {
 
         if !IsBlank(launch['ToolIniPath']) && FileExist(launch['ToolIniPath']) {
             toolConfig := LoadToolConfig(launch['ToolIniPath'])
-        }
-        else {
+        } else {
             defaultToolIni := GetToolIniPath(toolName, systemConfig)
             if FileExist(defaultToolIni) {
                 toolConfig := LoadToolConfig(defaultToolIni)
@@ -159,6 +162,11 @@ QB_FailAndExit(message) {
     ExitApp
 }
 
+
+; ----------------------------------------------------------
+; Launch context
+; ----------------------------------------------------------
+
 QB_ParseLaunchContext() {
     ctx := Map()
     ctx['ToolName'] := 'QuoteBuilder'
@@ -193,6 +201,11 @@ QB_ParseLaunchContext() {
     return ctx
 }
 
+
+; ----------------------------------------------------------
+; GUI
+; ----------------------------------------------------------
+
 QB_ShowGui(initialText, systemConfig) {
     global QB_Result, QB_GuiState
 
@@ -203,6 +216,7 @@ QB_ShowGui(initialText, systemConfig) {
         'LogLines', []
     )
 
+    parsed := QB_ParseInitialSelection(initialText)
     toolIconPath := QB_GetToolIconPath(systemConfig)
 
     guiObj := ForgeGui_CreateWindow('Quote Builder', toolIconPath)
@@ -220,19 +234,21 @@ QB_ShowGui(initialText, systemConfig) {
     rbLong := ForgeGui_AddRadio(guiObj, 'Long Quote', left + 135, top, 140, 23, 'Checked vQB_Long')
     rbShort := ForgeGui_AddRadio(guiObj, 'Short Quote', left + 285, top, 140, 23, 'vQB_Short')
 
-    chkAttrib := ForgeGui_AddCheckbox(guiObj, 'Use last <p>...</p> as attribution', left + 450, top, 300, 23, 'vQB_UseAttrib')
+    chkAttrib := ForgeGui_AddCheckbox(guiObj, 'Use attribution', left + 450, top, 300, 23, 'vQB_UseAttrib')
+    if parsed.FoundAttrib {
+        chkAttrib.Value := 1
+    }
 
     quoteY := top + 38
     guiObj.AddText('x' left ' y' quoteY ' w120 h23 Right BackgroundTrans', 'Quote HTML')
-    edtQuote := ForgeGui_AddMultilineEdit(guiObj, left + 135, quoteY, width - 135, 220, initialText, '-Wrap vQB_QuoteText')
+    edtQuote := ForgeGui_AddMultilineEdit(guiObj, left + 135, quoteY, width - 135, 220, parsed.QuoteText, '-Wrap vQB_QuoteText')
 
     attribY := quoteY + 235
     guiObj.AddText('x' left ' y' attribY ' w120 h23 Right BackgroundTrans', 'Attribution')
-    edtAttrib := ForgeGui_AddMultilineEdit(guiObj, left + 135, attribY, width - 135, 90, '', '-Wrap vQB_AttribText')
-    edtAttrib.Enabled := false
+    edtAttrib := ForgeGui_AddMultilineEdit(guiObj, left + 135, attribY, width - 135, 90, parsed.AttribText, '-Wrap vQB_AttribText')
+    edtAttrib.Enabled := chkAttrib.Value = 1
 
-    ; Tell the shared GUI library where the content really ends,
-    ; so the footer status stays at the bottom instead of drifting upward.
+    ; Keep library footer/status anchored at the correct vertical position.
     ForgeGui_SetNextY(guiObj, attribY + 105)
 
     QB_GuiState['LongRadio'] := rbLong
@@ -240,7 +256,7 @@ QB_ShowGui(initialText, systemConfig) {
     QB_GuiState['UseAttribCheckbox'] := chkAttrib
     QB_GuiState['QuoteEdit'] := edtQuote
     QB_GuiState['AttribEdit'] := edtAttrib
-    QB_GuiState['PreviousAttribState'] := false
+    QB_GuiState['PreviousAttribState'] := (chkAttrib.Value = 1)
 
     chkAttrib.OnEvent('Click', QB_OnToggleAttribution)
 
@@ -256,7 +272,7 @@ QB_ShowGui(initialText, systemConfig) {
         logBtn.OnEvent('Click', (*) => OpenCurrentLog())
     }
 
-    ForgeGui_SetStatus(guiObj, 'Ready')
+    ForgeGui_SetStatus(guiObj, parsed.StatusMessage)
     ForgeGui_Show(guiObj)
 
     WinWaitClose('ahk_id ' guiObj.Hwnd)
@@ -303,14 +319,14 @@ QB_OnToggleAttribution(ctrl, *) {
             ctrl.Value := 0
             attribEdit.Enabled := false
             QB_GuiState['PreviousAttribState'] := false
-            ForgeGui_SetStatus(guiObj, 'No <p>...</p> block found to move')
+            ForgeGui_SetStatus(guiObj, 'No final paragraph found to move')
             return
         }
 
         quoteEdit.Value := moved.Remaining
         attribEdit.Value := moved.Block
         QB_GuiState['PreviousAttribState'] := true
-        ForgeGui_SetStatus(guiObj, 'Moved last paragraph into attribution')
+        ForgeGui_SetStatus(guiObj, 'Moved final paragraph into attribution')
         return
     }
 
@@ -319,8 +335,7 @@ QB_OnToggleAttribution(ctrl, *) {
         quoteText := RTrim(quoteEdit.Value)
         if !IsBlank(quoteText) {
             quoteText .= "`r`n" attrib
-        }
-        else {
+        } else {
             quoteText := attrib
         }
         quoteEdit.Value := quoteText
@@ -377,7 +392,9 @@ QB_OnApply(ctrl, *) {
     logLines.Push('Mode: Interactive GUI')
     logLines.Push('QuoteStyle: ' (quoteNum = '1' ? 'Short' : 'Long'))
     logLines.Push('AttributionEnabled: ' (useAttrib ? 'Yes' : 'No'))
+    logLines.Push('QuoteMarkSplit: ' QB_BoolToYesNo(QB_HasQuotedStructure(rawQuote, rawAttrib)))
     logLines.Push('ParagraphStripping: Enabled')
+    logLines.Push('QuoteMarksStripped: Enabled')
 
     QB_Result['Status'] := 'OK'
     QB_Result['OutText'] := outText
@@ -408,52 +425,231 @@ QB_GetToolIconPath(systemConfig) {
     return ''
 }
 
+
+; ----------------------------------------------------------
+; Quote-specific parsing helpers
+; ----------------------------------------------------------
+
+QB_ParseInitialSelection(initialText) {
+    cleanedForDetection := QB_NormaliseForQuoteDetection(initialText)
+    split := QB_SplitQuotedAttribution(cleanedForDetection)
+
+    if split.Found {
+        return {
+            QuoteText: split.QuoteText,
+            AttribText: split.AttribText,
+            FoundAttrib: true,
+            StatusMessage: 'Split quote and attribution from quotation marks'
+        }
+    }
+
+    return {
+        QuoteText: initialText,
+        AttribText: '',
+        FoundAttrib: false,
+        StatusMessage: 'Ready'
+    }
+}
+
+QB_NormaliseForQuoteDetection(text) {
+    s := text
+    s := RegExReplace(s, '(?is)</p\s*>', "`n")
+    s := RegExReplace(s, '(?is)<p\b[^>]*>', '')
+    s := StrReplace(s, "`r`n", "`n")
+    s := StrReplace(s, "`r", "`n")
+    s := RegExReplace(s, '[ \t]+', ' ')
+    s := RegExReplace(s, '\n{3,}', "`n`n")
+    return Trim(s)
+}
+
+QB_SplitQuotedAttribution(text) {
+    s := Trim(text)
+    if (s = '') {
+        return { Found: false, QuoteText: '', AttribText: '' }
+    }
+
+    ; Double quotes / curly double quotes
+    if RegExMatch(s, 's)^\s*[“"](.+?)[”"]\s*(?:[\-–—:]\s*)?(.+)\s*$', &m) {
+        quoteText := Trim(m[1])
+        attribText := Trim(m[2])
+        if (quoteText != '' && attribText != '') {
+            return { Found: true, QuoteText: quoteText, AttribText: attribText }
+        }
+    }
+
+    ; Single quotes / curly single quotes only when they wrap the whole quote.
+    if RegExMatch(s, "s)^\s*[‘'](.+?)[’']\s*(?:[\-–—:]\s*)?(.+)\s*$", &m2) {
+        quoteText := Trim(m2[1])
+        attribText := Trim(m2[2])
+        if (quoteText != '' && attribText != '') {
+            return { Found: true, QuoteText: quoteText, AttribText: attribText }
+        }
+    }
+
+    return { Found: false, QuoteText: '', AttribText: '' }
+}
+
+QB_HasQuotedStructure(rawQuote, rawAttrib) {
+    return (!IsBlank(rawAttrib))
+}
+
 QB_ExtractLastPBlock(html) {
     s := html
 
-    if !RegExMatch(s, "(?is)^(.*)(<p\b[^>]*>.*?</p>)(\s*)$", &m) {
-        return { Found: false, Block: "", Remaining: html }
+    if RegExMatch(s, '(?is)^(.*?)(<p\b[^>]*>.*?</p>)\s*$', &m) {
+        return {
+            Found: true,
+            Block: Trim(m[2]),
+            Remaining: RTrim(m[1])
+        }
     }
 
-    before := RTrim(m[1])
-    block := Trim(m[2])
+    ; Plain-text fallback: split on final blank-line paragraph.
+    plain := QB_ExtractLastBlankLineParagraph(s)
+    if plain.Found {
+        return plain
+    }
 
-    return { Found: true, Block: block, Remaining: before }
+    return { Found: false, Block: '', Remaining: html }
 }
 
-QB_PrepareQuoteBody(html) {
-    s := Trim(html)
+QB_ExtractLastBlankLineParagraph(text) {
+    s := StrReplace(text, "`r`n", "`n")
+    s := StrReplace(s, "`r", "`n")
+    s := Trim(s)
+
+    parts := QB_RegExSplit(s, '\n\s*\n+')
+    if (parts.Length < 2) {
+        return { Found: false, Block: '', Remaining: text }
+    }
+
+    last := Trim(parts[parts.Length])
+    if (last = '') {
+        return { Found: false, Block: '', Remaining: text }
+    }
+
+    rebuilt := ''
+    Loop parts.Length - 1 {
+        piece := Trim(parts[A_Index])
+        if (piece = '') {
+            continue
+        }
+        if (rebuilt != '') {
+            rebuilt .= "`r`n`r`n"
+        }
+        rebuilt .= piece
+    }
+
+    return { Found: true, Block: last, Remaining: rebuilt }
+}
+
+
+; ----------------------------------------------------------
+; Output preparation
+; ----------------------------------------------------------
+
+QB_PrepareQuoteBody(inputText) {
+    s := Trim(inputText)
     if (s = '') {
         return ''
     }
 
-    ; Convert paragraph HTML to inline quote content with <br> separators.
-    s := RegExReplace(s, '(?is)</p\s*>', '<br>')
-    s := RegExReplace(s, '(?is)<p\b[^>]*>', '')
+    s := QB_NormaliseLineBreaks(s)
 
-    ; Preserve plain line breaks too.
+    ; Strip paragraph wrappers first.
+    s := RegExReplace(s, '(?is)</p\s*>', "`n")
+    s := RegExReplace(s, '(?is)<p\b[^>]*>', '')
+    s := RegExReplace(s, '(?im)<p\b[^>\n\r]*', '')
+    s := RegExReplace(s, '(?im)^\s*</p', '')
+    s := RegExReplace(s, '(?im)</p\s*$', '')
+
+    ; Remove quote marks now that structure has been determined.
+    s := QB_StripQuoteMarks(s)
+
+    ; Convert line structure to <br>.
     s := StrReplace(s, "`r`n", "`n")
     s := StrReplace(s, "`r", "`n")
-    s := StrReplace(s, "`n", '<br>')
+    s := RegExReplace(s, '\n', "<br>`r`n")
 
     ; Tidy repeated or trailing breaks.
-    s := RegExReplace(s, '(?i)(?:<br>\s*){3,}', '<br><br>')
-    s := RegExReplace(s, '(?is)^(<br>\s*)+', '')
-    s := RegExReplace(s, '(?is)(<br>\s*)+$', '')
-
-    return Trim(s)
+    s := QB_TidyQuoteBreaks(s)
+    return s
 }
 
-QB_PrepareAttributionBody(html) {
-    s := Trim(html)
+QB_PrepareAttributionBody(inputText) {
+    s := Trim(inputText)
     if (s = '') {
         return ''
     }
 
+    s := QB_NormaliseLineBreaks(s)
+
+    s := RegExReplace(s, '(?is)</p\s*>', ' ')
     s := RegExReplace(s, '(?is)<p\b[^>]*>', '')
-    s := RegExReplace(s, '(?is)</p\s*>', '')
-    s := RegExReplace(s, '\s*\R\s*', ' ')
+    s := RegExReplace(s, '(?is)<p\b[^>]*', '')
+    s := RegExReplace(s, '(?is)</p', '')
+    s := QB_StripQuoteMarks(s)
+    s := RegExReplace(s, '\s*\n\s*', ' ')
     s := RegExReplace(s, '\s{2,}', ' ')
 
+    ; Tidy leading separators left behind after quote-based splitting.
+    s := RegExReplace(s, '^[\s\-–—:;,]+', '')
+
     return Trim(s)
+}
+
+QB_StripQuoteMarks(text) {
+    s := text
+
+    ; Remove all double-quote glyphs. Forge CSS will style quotation marks.
+    s := StrReplace(s, '"', '')
+    s := StrReplace(s, '“', '')
+    s := StrReplace(s, '”', '')
+    s := StrReplace(s, '„', '')
+    s := StrReplace(s, '‟', '')
+    s := StrReplace(s, '«', '')
+    s := StrReplace(s, '»', '')
+
+    ; Remove single-quote glyphs when they are acting as quotation marks,
+    ; but keep apostrophes inside words.
+    s := RegExReplace(s, "(?<![A-Za-z0-9])[‘’'`´]")
+    s := RegExReplace(s, "[‘’'`´](?![A-Za-z0-9])")
+
+    return s
+}
+
+
+; ----------------------------------------------------------
+; General helpers
+; ----------------------------------------------------------
+
+QB_NormaliseLineBreaks(s) {
+    s := StrReplace(s, "`r`n", "`n")
+    s := StrReplace(s, "`r", "`n")
+    return s
+}
+
+QB_TidyQuoteBreaks(s) {
+    s := Trim(s)
+    s := RegExReplace(s, '(?i)(?:<br>\s*){3,}', "<br>`r`n<br>`r`n")
+    s := RegExReplace(s, '(?is)^(<br>\s*)+', '')
+    s := RegExReplace(s, '(?is)(<br>\s*)+$', '')
+    return Trim(s)
+}
+
+QB_RegExSplit(haystack, pattern) {
+    arr := []
+    start := 1
+
+    while RegExMatch(haystack, pattern, &m, start) {
+        arr.Push(SubStr(haystack, start, m.Pos[0] - start))
+        start := m.Pos[0] + m.Len[0]
+    }
+
+    arr.Push(SubStr(haystack, start))
+    return arr
+}
+
+QB_BoolToYesNo(value) {
+    return value ? 'Yes' : 'No'
 }

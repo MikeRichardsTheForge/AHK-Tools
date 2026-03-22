@@ -152,8 +152,47 @@ ForgeGui_AddButton(guiObj, text, x, y, w := 110, h := 28, extraOptions := '') {
 
 ForgeGui_AddCheckbox(guiObj, text, x, y, w := 220, h := 23, extraOptions := '') {
     guiObj.SetFont('s10', guiObj.__ForgeState['BodyFont'])
-    return guiObj.AddCheckbox('x' x ' y' y ' w' w ' h' h ' ' extraOptions, text)
+
+    useTransparentLabel := InStr(extraOptions, 'BackgroundTrans') > 0
+    cleanOptions := Trim(StrReplace(extraOptions, 'BackgroundTrans', ''))
+
+    if !useTransparentLabel {
+        return guiObj.AddCheckbox('x' x ' y' y ' w' w ' h' h ' ' cleanOptions, text)
+    }
+
+    boxW := 18
+    textGap := 6
+    textX := x + boxW + textGap
+    textW := Max(0, w - (boxW + textGap))
+
+    chk := guiObj.AddCheckbox('x' x ' y' y ' w' boxW ' h' h ' ' cleanOptions, '')
+    txt := guiObj.AddText('x' textX ' y' y ' w' textW ' h' h ' BackgroundTrans', text)
+
+    txt.OnEvent('Click', (*) => ForgeGui_ToggleCheckboxProxy(chk))
+
+    try chk.__ForgeProxyLabel := txt
+
+    return chk
 }
+
+ForgeGui_ToggleCheckboxProxy(chk) {
+    try {
+        chk.Value := !chk.Value
+        chk.Focus()
+    }
+}
+
+ForgeGui_SetCheckboxText(ctrl, newText) {
+    try {
+        proxyLabel := ctrl.__ForgeProxyLabel
+        if IsObject(proxyLabel) {
+            proxyLabel.Text := newText
+            return
+        }
+    }
+    ctrl.Text := newText
+}
+
 
 ForgeGui_AddRadio(guiObj, text, x, y, w := 220, h := 23, extraOptions := '') {
     guiObj.SetFont('s10', guiObj.__ForgeState['BodyFont'])
@@ -359,7 +398,7 @@ ForgeGui_AddStandardHeader(guiObj, titleText, toolIconPath := '') {
     state := guiObj.__ForgeState
 
     guiObj.SetFont('s39 Bold', state['TitleFont'])
-    titleCtrl := guiObj.AddText('x15 y15 w650 h100 BackgroundTrans', titleText)
+    titleCtrl := guiObj.AddText('x15 y15 w650 h100 +0x200 BackgroundTrans', titleText)
     state['Controls']['Title'] := titleCtrl
 
     if !IsBlank(toolIconPath) && FileExist(toolIconPath) {

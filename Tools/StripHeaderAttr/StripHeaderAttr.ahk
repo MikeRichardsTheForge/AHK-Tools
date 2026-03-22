@@ -75,10 +75,17 @@ StripHAttr_Main() {
         WriteContextEntry('ProcessMode', processMode)
         WriteContextEntry('InputLength', StrLen(sourceText))
 
-        replacementCount := 0
-        outputText := RegExReplace(sourceText, '(?is)<h([1-6])\b(?!\s*>)[^>]*>', '<h$1>', &replacementCount)
+        stats := Map(
+            'HeadersProcessed', 0,
+            'HeaderAttributesStripped', 0,
+            'WrapperStrips', 0
+        )
 
-        WriteContextEntry('ReplacementCount', replacementCount)
+        outputText := StripHAttr_CleanHeaders(sourceText, stats)
+
+        WriteContextEntry('HeadersProcessed', stats['HeadersProcessed'])
+        WriteContextEntry('HeaderAttributesStripped', stats['HeaderAttributesStripped'])
+        WriteContextEntry('WrapperStrips', stats['WrapperStrips'])
         WriteContextEntry('OutputLength', StrLen(outputText))
 
         if editorHwnd {
@@ -129,6 +136,67 @@ StripHAttr_Main() {
         MsgBox('StripHAttr failed.`n`n' err.Message, 'Forge StripHAttr', 'Iconx')
         ExitApp
     }
+}
+
+StripHAttr_CleanHeaders(text, stats) {
+    ; Pass 1: always strip attributes from opening h1-h6 tags.
+    attrCount := 0
+    text := RegExReplace(text, '(?i)<h([1-6])\b[^>]*>', '<h$1>', &attrCount)
+    stats['HeaderAttributesStripped'] := attrCount
+
+    ; Pass 2: inspect full header blocks and conditionally remove whole-title wrappers.
+    return StripHAttr_CleanHeaderWrappers(text, stats)
+}
+
+StripHAttr_CleanHeaderWrappers(text, stats) {
+    output := ''
+    searchPos := 1
+    pattern := '(?is)<h([1-6])>(.*?)</h\1>'
+
+    while RegExMatch(text, pattern, &m, searchPos) {
+        matchPos := m.Pos(0)
+        matchLen := m.Len(0)
+        headerLevel := m[1]
+        headerInner := m[2]
+
+        output .= SubStr(text, searchPos, matchPos - searchPos)
+
+        stats['HeadersProcessed'] += 1
+
+        cleanedInner := StripHAttr_StripWholeTitleWrappers(headerInner, stats)
+        output .= '<h' headerLevel '>' cleanedInner '</h' headerLevel '>'
+
+        searchPos := matchPos + matchLen
+    }
+
+    output .= SubStr(text, searchPos)
+    return output
+}
+
+StripHAttr_StripWholeTitleWrappers(text, stats) {
+    cleaned := text
+
+    loop {
+        prior := cleaned
+
+        cleaned := RegExReplace(cleaned, '(?is)^\s*<strong\b[^>]*>(.*?)</strong>\s*$', '$1', &countStrong)
+        if (countStrong > 0) {
+            stats['WrapperStrips'] += countStrong
+            continue
+        }
+
+        cleaned := RegExReplace(cleaned, '(?is)^\s*<emphasis\b[^>]*>(.*?)</emphasis>\s*$', '$1', &countEmphasis)
+        if (countEmphasis > 0) {
+            stats['WrapperStrips'] += countEmphasis
+            continue
+        }
+
+        if (cleaned = prior) {
+            break
+        }
+    }
+
+    return cleaned
 }
 
 StripHAttr_FailAndExit(message) {
