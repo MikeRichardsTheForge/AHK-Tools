@@ -163,32 +163,39 @@ GetSelectedText(timeoutSeconds := 1) {
     }
 }
 
-ReplaceSelectionWithText(text, timeoutSeconds := 1) {
+ReplaceSelectionWithText(text, timeoutSeconds := 1, expectedOriginalText := '') {
     savedClipboard := BackupClipboard()
 
     try {
-        ; Confirm there is a real selection to replace
-        if !CopySelectionToClipboard(timeoutSeconds) {
-            RestoreClipboard(savedClipboard)
-            return false
+        ; Robust path: verify and remove the exact expected selection first.
+        if !IsBlank(expectedOriginalText) {
+            ClearClipboard()
+            Send('^x')
+
+            if !ClipWait(timeoutSeconds) {
+                RestoreClipboard(savedClipboard)
+                return false
+            }
+
+            cutText := A_Clipboard
+
+            ; If the cut text does not match what the tool originally captured,
+            ; restore the editor state and fail rather than damaging content.
+            if (cutText != expectedOriginalText) {
+                Send('^z')
+                Sleep(80)
+                RestoreClipboard(savedClipboard)
+                return false
+            }
         }
 
-        selectedText := A_Clipboard
-        if IsBlank(selectedText) {
-            RestoreClipboard(savedClipboard)
-            return false
-        }
-
-        ; Load replacement text into clipboard
         A_Clipboard := text
+
         if !ClipWait(timeoutSeconds) {
             RestoreClipboard(savedClipboard)
             return false
         }
 
-        ; Explicitly remove the selected text, then paste replacement
-        Send('{Delete}')
-        Sleep(50)
         Send('^v')
         Sleep(80)
 
@@ -196,6 +203,7 @@ ReplaceSelectionWithText(text, timeoutSeconds := 1) {
         return true
     }
     catch {
+        try Send('^z')
         RestoreClipboard(savedClipboard)
         return false
     }
@@ -232,7 +240,14 @@ SelectAll() {
 
 SelectAllAndReplace(text, timeoutSeconds := 1) {
     SelectAll()
-    return ReplaceSelectionWithText(text, timeoutSeconds)
+    Sleep(100)
+
+    originalText := GetSelectedText(timeoutSeconds)
+    if IsBlank(originalText) {
+        return false
+    }
+
+    return ReplaceSelectionWithText(text, timeoutSeconds, originalText)
 }
 
 GetAllText(timeoutSeconds := 1.5) {
@@ -261,7 +276,7 @@ GetExplicitSelectionText(timeoutSeconds := 1.5, systemConfig := unset) {
     savedClipboard := BackupClipboard()
 
     try {
-        ; First: copy whatever the editor thinks is "selected"
+        ; First capture whatever the editor would copy right now.
         if !CopySelectionToClipboard(timeoutSeconds) {
             RestoreClipboard(savedClipboard)
             return ''
@@ -269,37 +284,38 @@ GetExplicitSelectionText(timeoutSeconds := 1.5, systemConfig := unset) {
 
         selectedText := A_Clipboard
 
-        ; If that is blank, there is definitely no selection
         if IsBlank(selectedText) {
             RestoreClipboard(savedClipboard)
             return ''
         }
 
         ; VS Code can copy the current line when nothing is explicitly selected.
-        ; Detect that case only for VS Code and treat it as no selection.
+        ; Detect that case, but restore the original selection afterwards using
+        ; VS Code's cursor undo command instead of collapsing the selection.
         if IsSet(systemConfig) && IsObject(systemConfig) {
             activeApp := GetActiveApplicationMachineName(systemConfig)
 
             if (activeApp = 'Code.exe') {
-                ; Preserve the first captured value
                 implicitCopy := selectedText
 
-                ; Now capture the current line explicitly via Ctrl+L then Ctrl+C
                 ClearClipboard()
                 Send('^l')
                 Sleep(100)
                 Send('^c')
 
                 if !ClipWait(timeoutSeconds) {
+                    ; Try to restore the original cursor/selection state.
+                    Send('^u')
+                    Sleep(80)
                     RestoreClipboard(savedClipboard)
                     return implicitCopy
                 }
 
                 lineText := A_Clipboard
 
-                ; Collapse the temporary line selection so we do not leave the editor selected
-                Send('{Right}')
-                Sleep(50)
+                ; Restore the pre-Ctrl+L selection/caret state.
+                Send('^u')
+                Sleep(80)
 
                 ; If the implicit copy equals the explicit current-line copy,
                 ; assume there was no real selection.
@@ -317,6 +333,7 @@ GetExplicitSelectionText(timeoutSeconds := 1.5, systemConfig := unset) {
         return selectedText
     }
     catch {
+        try Send('^u')
         RestoreClipboard(savedClipboard)
         return ''
     }

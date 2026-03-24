@@ -624,6 +624,52 @@ ForgeGui_BuildOptions(options) {
     return cfg
 }
 
+ForgeGui_ShowErrorDialog(toolName, message, logPath := '') {
+    dlgTitle := 'Forge Error'
+    if !IsBlank(toolName) {
+        dlgTitle := 'Forge ' toolName
+    }
+
+    hasLogFile := (!IsBlank(logPath) && FileExist(logPath))
+    logFolder := ''
+    hasLogFolder := false
+
+    if hasLogFile {
+        SplitPath(logPath, , &logFolder)
+        hasLogFolder := (!IsBlank(logFolder) && DirExist(logFolder))
+    }
+
+    guiObj := Gui('+Owner +AlwaysOnTop -MinimizeBox -MaximizeBox', dlgTitle)
+    guiObj.BackColor := 'FFFFFF'
+    guiObj.MarginX := 15
+    guiObj.MarginY := 15
+    guiObj.SetFont('s10', 'Segoe UI')
+
+    titleCtrl := guiObj.AddText('x15 y15 w520 h24', toolName ' failed')
+    guiObj.SetFont('s10', 'Segoe UI')
+
+    msgCtrl := guiObj.AddEdit('x15 y45 w520 h110 ReadOnly -Wrap', message)
+
+    logLabel := guiObj.AddText('x15 y165 w520 h20', hasLogFile ? 'Log file:' : 'Log file: Not available')
+    logPathCtrl := guiObj.AddEdit('x15 y188 w520 h48 ReadOnly -Wrap', hasLogFile ? logPath : '')
+
+    openLogBtn := guiObj.AddButton('x195 y248 w110 h28', 'Open Log')
+    openFolderBtn := guiObj.AddButton('x315 y248 w110 h28', 'Open Folder')
+    closeBtn := guiObj.AddButton('x425 y248 w110 h28 Default', 'Close')
+
+    openLogBtn.Enabled := hasLogFile
+    openFolderBtn.Enabled := hasLogFolder
+
+    openLogBtn.OnEvent('Click', (*) => ForgeGui_OpenPath(logPath))
+    openFolderBtn.OnEvent('Click', (*) => ForgeGui_OpenPath(logFolder))
+    closeBtn.OnEvent('Click', (*) => guiObj.Destroy())
+    guiObj.OnEvent('Close', (*) => guiObj.Destroy())
+    guiObj.OnEvent('Escape', (*) => guiObj.Destroy())
+
+    guiObj.Show('w550 h295 Center')
+    WinWaitClose('ahk_id ' guiObj.Hwnd)
+}
+
 ForgeGui_DefaultBackgroundPath() {
     rootDir := ForgeGui_GetRootDir()
     return CombinePath(CombinePath(CombinePath(rootDir, 'Assets'), 'Background'), 'ForgeBackground.jpg')

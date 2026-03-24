@@ -58,7 +58,7 @@ DocxToHtml_Main() {
 DocxToHtml_ShowGui() {
     global g_DocxToHtml
 
-    guiObj := ForgeGui_CreateWindow('DOCX to HTML Converter')
+    guiObj := ForgeGui_CreateWindow('DOCX to HTML')
     g_DocxToHtml['Gui'] := guiObj
 
     rows := ForgeGui_AddStandardSourceTargetBlock(guiObj)

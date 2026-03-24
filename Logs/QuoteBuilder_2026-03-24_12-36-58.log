@@ -1,0 +1,18 @@
+﻿[2026-03-24 12:36:58] [INFO] --------------- SESSION START ---------------
+[2026-03-24 12:36:58] [INFO] Tool: QuoteBuilder
+[2026-03-24 12:36:58] [INFO] Started: 2026-03-24 12:36:58
+[2026-03-24 12:36:58] [INFO] Version: 1.0
+[2026-03-24 12:36:58] [INFO] OperationalMode: SelectionPreferred
+[2026-03-24 12:36:58] [INFO] Author: The Forge
+[2026-03-24 12:36:58] [INFO] ToolIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\QuoteBuilder\QuoteBuilder.ini
+[2026-03-24 12:36:58] [INFO] SystemIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Core\ForgeTools.ini
+[2026-03-24 12:36:58] [INFO] LogPath: C:\Users\BlueM\Dropbox\AHK Tools\Logs\QuoteBuilder_2026-03-24_12-36-58.log
+[2026-03-24 12:36:58] [INFO] ToolName: QuoteBuilder
+[2026-03-24 12:36:58] [INFO] ScriptPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\QuoteBuilder\QuoteBuilder.ahk
+[2026-03-24 12:36:58] [INFO] ActiveApplication: Visual Studio Code
+[2026-03-24 12:36:58] [INFO] ActiveMachineName: Code.exe
+[2026-03-24 12:36:58] [INFO] EditorHwnd: 3091888
+[2026-03-24 12:36:59] [ERROR] No selected text was detected.
+[2026-03-24 12:36:59] [ERROR] Quote Builder requires selected text to work.
+[2026-03-24 12:36:59] [INFO] --------------- SESSION FAILURE ---------------
+[2026-03-24 12:36:59] [INFO] Ended: 2026-03-24 12:36:59

@@ -483,3 +483,18 @@ Forge_Log_GetSetting(settingName, systemConfig, toolConfig := unset, defaultValu
 
     return defaultValue
 }
+
+ToolFailAndExit(message, toolName := 'Forge Tool', err := unset) {
+    if !IsBlank(message) {
+        if IsSet(err) {
+            WriteErrorEntry(message, err)
+        }
+        else {
+            WriteErrorEntry(message)
+        }
+    }
+
+    logPath := WriteErrorLog()
+    ForgeGui_ShowErrorDialog(toolName, message, logPath)
+    ExitApp
+}

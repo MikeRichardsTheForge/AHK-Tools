@@ -101,7 +101,7 @@ StripHAttr_Main() {
             }
         }
         else {
-            if !ReplaceSelectionWithText(outputText, timeoutSeconds) {
+            if !ReplaceSelectionWithText(outputText, 1, selectedText) {
                 WriteErrorEntry('Failed to replace the selected text in the editor.')
                 StripHAttr_FailAndExit('The selection was processed, but the selected text could not be replaced in the editor.')
                 return

@@ -57,7 +57,7 @@ QB_Main() {
 
         if !RequireSupportedApplication(systemConfig) {
             WriteErrorEntry('No supported editor is active.')
-            QB_FailAndExit('No supported editor is currently active.')
+            ToolFailAndExit('No supported editor is currently active.', toolName)
             return
         }
 
@@ -69,11 +69,11 @@ QB_Main() {
         WriteContextEntry('ActiveMachineName', activeMachine)
         WriteContextEntry('EditorHwnd', editorHwnd)
 
-        selectedText := GetSelectedText(1)
+        selectedText := GetExplicitSelectionText(1.5, systemConfig)
 
         if IsBlank(selectedText) {
             WriteErrorEntry('No selected text was detected.')
-            QB_FailAndExit('No selected text was detected. Quote Builder only works on selected text.')
+            ToolFailAndExit('Quote Builder requires selected text to work.', toolName)
             return
         }
 
@@ -98,13 +98,13 @@ QB_Main() {
 
         if result['Status'] != 'OK' {
             WriteErrorEntry(result['Message'])
-            QB_FailAndExit(result['Message'])
+            ToolFailAndExit('', toolName)
             return
         }
 
         if IsBlank(result['OutText']) {
             WriteErrorEntry('Quote Builder produced no output.')
-            QB_FailAndExit('Quote Builder produced no output.')
+            ToolFailAndExit('Quote Builder produced no output.', toolName)
             return
         }
 
@@ -113,9 +113,9 @@ QB_Main() {
             Sleep(120)
         }
 
-        if !ReplaceSelectionWithText(result['OutText'], 1) {
+        if !ReplaceSelectionWithText(result['OutText'], 1, selectedText) {
             WriteErrorEntry('Failed to replace the selected text in the editor.')
-            QB_FailAndExit('The quote was built, but the selected text could not be replaced in the editor.')
+            ToolFailAndExit('The quote was built, but the selected text could not be replaced in the editor.', toolName)
             return
         }
 
@@ -131,35 +131,13 @@ QB_Main() {
     }
     catch as err {
         if IsObject(systemConfig) {
-            try {
-                WriteErrorEntry('Unhandled exception in Quote Builder.', err)
-                logPath := WriteErrorLog()
-
-                msg := "Quote Builder failed.`n`n" err.Message
-                if !IsBlank(logPath) {
-                    msg .= "`n`nLog: " logPath
-                }
-
-                MsgBox(msg, 'Forge Quote Builder', 'Iconx')
-                ExitApp
-            }
+            ToolFailAndExit('Unhandled exception in Quote Builder.', toolName, err)
+            return
         }
 
         MsgBox("Quote Builder failed.`n`n" err.Message, 'Forge Quote Builder', 'Iconx')
         ExitApp
     }
-}
-
-QB_FailAndExit(message) {
-    logPath := WriteErrorLog()
-
-    msg := message
-    if !IsBlank(logPath) {
-        msg .= "`n`nLog: " logPath
-    }
-
-    MsgBox(msg, 'Forge Quote Builder', 'Iconx')
-    ExitApp
 }
 
 
@@ -496,11 +474,24 @@ QB_HasQuotedStructure(rawQuote, rawAttrib) {
 QB_ExtractLastPBlock(html) {
     s := html
 
-    if RegExMatch(s, '(?is)^(.*?)(<p\b[^>]*>.*?</p>)\s*$', &m) {
-        return {
-            Found: true,
-            Block: Trim(m[2]),
-            Remaining: RTrim(m[1])
+    ; Find the last complete <p>...</p> block at the end of the string.
+    lastOpenPos := 0
+    searchPos := 1
+
+    while RegExMatch(s, '(?is)<p\b[^>]*>', &m, searchPos) {
+        lastOpenPos := m.Pos[0]
+        searchPos := m.Pos[0] + m.Len[0]
+    }
+
+    if (lastOpenPos > 0) {
+        tail := SubStr(s, lastOpenPos)
+
+        if RegExMatch(tail, '(?is)^(<p\b[^>]*>.*?</p>)\s*$', &m2) {
+            return {
+                Found: true,
+                Block: Trim(m2[1]),
+                Remaining: RTrim(SubStr(s, 1, lastOpenPos - 1))
+            }
         }
     }
 
