@@ -1,0 +1,11 @@
+﻿[2026-03-24 15:47:52] [INFO] --------------- SESSION START ---------------
+[2026-03-24 15:47:52] [INFO] Tool: StripHeaderAttributes
+[2026-03-24 15:47:52] [INFO] Started: 2026-03-24 15:47:52
+[2026-03-24 15:47:52] [INFO] SystemIniPath: C:\Users\BlueM\Dropbox\AHK Tools\Core\ForgeTools.ini
+[2026-03-24 15:47:52] [INFO] LogPath: C:\Users\BlueM\Dropbox\AHK Tools\Logs\StripHeaderAttributes_2026-03-24_15-47-52.log
+[2026-03-24 15:47:52] [INFO] ToolName: StripHeaderAttributes
+[2026-03-24 15:47:52] [INFO] ScriptPath: C:\Users\BlueM\Dropbox\AHK Tools\Tools\StripHeaderAttr\StripHeaderAttributes.ahk
+[2026-03-24 15:47:54] [ERROR] No supported editor is active.
+[2026-03-24 15:47:54] [ERROR] No supported editor is currently active.
+[2026-03-24 15:47:54] [INFO] --------------- SESSION FAILURE ---------------
+[2026-03-24 15:47:54] [INFO] Ended: 2026-03-24 15:47:54

@@ -11,5 +11,5 @@ if !FileExist(forgeToolsPath) {
     ExitApp
 }
 
-Run('"' ForgeToolsPath '" action StripHeaderAttr')
+Run('"' forgeToolsPath '" action WrapBibliography')
 ExitApp
